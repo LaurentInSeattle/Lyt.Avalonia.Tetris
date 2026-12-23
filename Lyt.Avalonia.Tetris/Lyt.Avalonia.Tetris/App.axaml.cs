@@ -1,5 +1,7 @@
 namespace Lyt.Avalonia.Tetris;
 
+using Microsoft.Extensions.Logging.Abstractions;
+
 public partial class App : ApplicationBase
 {
     public const string Organization = "Lyt";
@@ -14,25 +16,9 @@ public partial class App : ApplicationBase
         App.Organization,
         App.Application,
         App.RootNamespace,
-        typeof(MainWindow),
-        typeof(ApplicationModelBase), // Top level model 
-        [
-            // Models 
-           typeof(TetrisModel),
-        ],
-        [
-           // Singletons
-           typeof(GameViewModel),
-        ],
-        [
-            // Services 
-            App.LoggerService,
-            new Tuple<Type, Type>(typeof(IDialogService), typeof(DialogService)),
-            new Tuple<Type, Type>(typeof(IDispatch), typeof(Dispatch)),
-            new Tuple<Type, Type>(typeof(IProfiler), typeof(Profiler)),
-            new Tuple<Type, Type>(typeof(IRandomizer), typeof(Randomizer)),
-        ],
-        singleInstanceRequested: false,
+        InitializeHosting, 
+        GetModelTypes,
+        singleInstanceRequested:false,
         splashImageUri: null,
         appSplashWindow: null)
     {
@@ -51,4 +37,62 @@ public partial class App : ApplicationBase
                 new Tuple<Type, Type>(typeof(ILogger), typeof(Logger));
 
     public bool RestartRequired { get; set; }
+
+    public static List<Type> GetModelTypes()
+        => [typeof(TetrisModel)];
+
+    public static IHost InitializeHosting()
+    {
+        IServiceCollection? registeredServices = null;
+        var host = Host.CreateDefaultBuilder()
+            .ConfigureServices((_0, services) =>
+            {
+                // Register the app
+                _ = services.AddSingleton<IApplicationBase>(App.Instance);
+
+                // Always Main Window 
+                _ = services.AddSingleton<Window, MainWindow>();
+
+                // The Application Model, also  a singleton, no need here to also add it without the inferface  
+                _ = services.AddSingleton<IApplicationModel, ApplicationModelBase>(); // Top level model
+
+                // Models 
+                _ = services.AddSingleton<TetrisModel>();
+                _ = services.AddSingleton<GameViewModel>();
+                // Logging Services, pick one 
+#if DEBUG
+                if (Debugger.IsAttached)
+                {
+                    _ = services.AddSingleton<ILogger, BasicLogger>();
+                }
+                else
+                {
+                    _ = services.AddSingleton<ILogger, LogViewerWindow>();
+                }
+#else
+                _ = services.AddSingleton<ILogger, BasicLogger>();
+#endif
+
+                // Services, all must comply to a specific interface 
+                _ = services.AddSingleton<IDialogService, DialogService>();
+                _ = services.AddSingleton<IDispatch, Dispatch>();
+                _ = services.AddSingleton<IProfiler, Profiler>();
+                _ = services.AddSingleton<IRandomizer, Randomizer>();
+
+                registeredServices = services;
+            }).Build();
+
+        return host;
+    }
+
+    protected override Task OnStartupBegin()
+    {
+        var logger = GetRequiredService<ILogger>();
+#if DEBUG
+        logger.BreakOnError = true;
+#else
+        logger.BreakOnError = false;
+#endif
+        return Task.CompletedTask; 
+    }
 }

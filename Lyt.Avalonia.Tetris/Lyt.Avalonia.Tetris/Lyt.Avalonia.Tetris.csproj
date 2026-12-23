@@ -1,28 +1,26 @@
 <Project Sdk="Microsoft.NET.Sdk">
-
-	<!-- 
-		<ApplicationIcon>Assets\Images\Tetris.ico</ApplicationIcon>
-	-->
 	<PropertyGroup>
-		<TargetFramework>net10.0</TargetFramework>
+		<TargetFramework>net11.0</TargetFramework>
 		<Nullable>enable</Nullable>
 		<LangVersion>latest</LangVersion>
 		<RootNamespace>Lyt.Avalonia.Tetris</RootNamespace>
 		<AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+		<IsAotCompatible>true</IsAotCompatible>
+		<Platforms>x64</Platforms>
 	</PropertyGroup>
-	<PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">
-	  <NoWarn>IDE0079</NoWarn>
+	<PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+		<NoWarn>IDE0079</NoWarn>
 	</PropertyGroup>
-	<PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|AnyCPU'">
-	  <NoWarn>IDE0079</NoWarn>
+	<PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+		<NoWarn>IDE0079</NoWarn>
 	</PropertyGroup>
 
 	<ItemGroup>
-		<PackageReference Include="Avalonia" Version="12.0.4" />
-		<PackageReference Include="Avalonia.Themes.Fluent" Version="12.0.4" />
-		<PackageReference Include="Avalonia.Fonts.Inter" Version="12.0.4" />
+		<PackageReference Include="Avalonia" Version="12.2.2" />
+		<PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.2" />
+		<PackageReference Include="Avalonia.Fonts.Inter" Version="12.2.2" />
 		<!--Condition below is needed to remove Avalonia.Diagnostics package from build output in Release configuration.-->
-		<PackageReference Include="SkiaSharp" Version="3.119.2" />
+		<PackageReference Include="SkiaSharp" Version="4.159.0" />
 	</ItemGroup>
 
 	<ItemGroup>
@@ -41,8 +39,8 @@
 	</ItemGroup>
 
 	<ItemGroup>
-	  <Compile Update="Shell\GamelView.axaml.cs">
-	    <DependentUpon>GamelView.axaml</DependentUpon>
-	  </Compile>
+		<Compile Update="Shell\GamelView.axaml.cs">
+			<DependentUpon>GamelView.axaml</DependentUpon>
+		</Compile>
 	</ItemGroup>
 </Project>
